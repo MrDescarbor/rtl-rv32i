@@ -9,6 +9,13 @@ module tb;
     always #5 clk=!clk;
     string image;
     int cycles;
+`ifdef PIPELINE
+    int stalls,flushes;
+    always @(posedge clk) if(!rst) begin
+        if(dut.stall) stalls++;
+        if(dut.redirect) flushes++;
+    end
+`endif
     initial begin
         if(!$value$plusargs("image=%s",image)) $fatal(1,"image");
         $readmemh(image,ram);
@@ -20,6 +27,10 @@ module tb;
             if(halted) begin
                 if(dut.regs[3]!==1 || instr!==32'h00100073)
                     $fatal(1,"%s pc=%h gp=%h ins=%h",image,pc,dut.regs[3],instr);
+`ifdef PIPELINE
+                if(image=="build/images/hazards.hex" && (stalls!=2 || flushes!=1))
+                    $fatal(1,"stalls=%d flushes=%d",stalls,flushes);
+`endif
                 $display("PASS %s %0d",image,cycles);
                 $finish;
             end
@@ -32,3 +43,5 @@ module tb;
             if(mask[i]) ram[addr[15:2]][8*i+:8] <= wdata[8*i+:8];
     end
 endmodule
+
+
