@@ -7,12 +7,12 @@ zig = "work/compiler/ziglang/zig.exe"
 out = Path("build/images")
 out.mkdir(parents=True, exist_ok=True)
 
-for src in sorted((isa / "rv32ui").glob("*.S")) + list(Path("rv32i").glob("*.S")):
+for src in sorted((isa / "rv32ui").glob("*.S")) + list(Path(".").glob("*.S")):
     if src.stem in ("fence_i", "ma_data"):
         continue
     target = out / (src.stem + ".hex")
     run([zig, "cc", "-target", "riscv32-freestanding-none", "-mcpu=generic_rv32",
-         "-nostdlib", "-Wl,-T,rv32i/link.ld", "-Irv32i", "-Iwork/tests/isa/macros/scalar",
+         "-nostdlib", "-Wl,-T,link.ld", "-I.", "-Iwork/tests/isa/macros/scalar",
          str(src), "-o", "build/test.elf"], check=True)
     elf = Path("build/test.elf").read_bytes()
     assert elf[:5] == b"\x7fELF\x01" and unpack_from("<I", elf, 24)[0] == 0
