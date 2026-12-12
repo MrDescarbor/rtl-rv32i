@@ -1,4 +1,8 @@
 module tb;
+    initial if ($test$plusargs("wave")) begin
+        $dumpfile(`WAVEFILE);
+        $dumpvars(0,tb);
+    end
     bit clk,rst=1;
     wire [31:0] pc,addr,wdata;
     wire [3:0] mask;
@@ -43,5 +47,3 @@ module tb;
             if(mask[i]) ram[addr[15:2]][8*i+:8] <= wdata[8*i+:8];
     end
 endmodule
-
-
